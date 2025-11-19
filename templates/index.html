@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>计时器设置</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			button {
+				flex: 1;
+				padding: 12px 20px;
+				border: none;
+				border-radius: 6px;
+				font-size: 14px;
+				font-weight: 500;
+				cursor: pointer;
+				transition: all 0.3s;
+			}
+		</style>
+	</head>
+	<body style="margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px">
+		<div style="max-width: 500px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); overflow: hidden">
+			<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; text-align: center">
+				<h1 style="font-size: 24px; margin-bottom: 5px">⏱️ 计时器设置</h1>
+				<p style="opacity: 0.9; font-size: 14px">配置您的计时器参数</p>
+			</div>
+			<div style="padding: 30px">
+				<div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 20px">
+					<div style="display: flex; justify-content: space-between; margin-bottom: 10px">
+						<span style="color: #666; font-size: 14px">运行状态：</span>
+						<span id="running-status" style="font-weight: 500; color: #333">检查中...</span>
+					</div>
+					<div style="display: flex; justify-content: space-between; margin-bottom: 0">
+						<span style="color: #666; font-size: 14px">剩余时间：</span>
+						<span id="current-time" style="font-weight: 500; color: #333">--:--</span>
+					</div>
+				</div>
+				<div style="margin-bottom: 20px">
+					<label for="time" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333">倒计时时间 (秒)：</label>
+					<input
+						type="number"
+						id="time"
+						name="time"
+						value="300"
+						min="1"
+						max="5400"
+						required
+						style="width: 100%; padding: 10px; border: 2px solid #e1e5e9; border-radius: 6px; font-size: 14px; transition: border-color 0.3s"
+						onfocus="this.style.outline='none'; this.style.borderColor='#667eea'"
+						onblur="this.style.borderColor='#e1e5e9'" />
+				</div>
+				<div style="margin-bottom: 20px">
+					<label for="bg_color" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333"> 背景颜色： </label>
+					<input
+						type="color"
+						id="bg_color"
+						name="bg_color"
+						style="width: 100%; height: 50px; padding: 4px; border: 2px solid #e1e5e9; border-radius: 6px; font-size: 14px; transition: border-color 0.3s"
+						onfocus="this.style.outline='none'; this.style.borderColor='#667eea'"
+						onblur="this.style.borderColor='#e1e5e9'" />
+				</div>
+				<div style="margin-bottom: 20px">
+					<label for="text_color" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333"> 文字颜色： </label>
+					<input
+						type="color"
+						id="text_color"
+						name="text_color"
+						style="width: 100%; height: 50px; padding: 4px; border: 2px solid #e1e5e9; border-radius: 6px; font-size: 14px; transition: border-color 0.3s"
+						onfocus="this.style.outline='none'; this.style.borderColor='#667eea'"
+						onblur="this.style.borderColor='#e1e5e9'" />
+				</div>
+				<div style="margin-bottom: 20px">
+					<div style="display: flex; align-items: center; gap: 4px">
+						<input type="checkbox" id="auto_start" name="auto_start" style="width: 18px; height: 18px" />
+						<label for="auto_start" style="display: block; font-weight: 500; color: #333; line-height: 1">放映时自动启动计时器</label>
+					</div>
+				</div>
+
+				<div style="display: flex; gap: 10px; margin-top: 30px">
+					<button
+						type="button"
+						id="start-btn"
+						style="background: #28a745; color: white"
+						onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(40, 167, 69, 0.4)'"
+						onmouseout="this.style.transform=''; this.style.boxShadow=''">
+						开始
+					</button>
+					<button
+						type="button"
+						id="pause-btn"
+						style="background: #ffc107; color: #212529"
+						onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(255, 193, 7, 0.4)'"
+						onmouseout="this.style.transform=''; this.style.boxShadow=''">
+						暂停
+					</button>
+					<button
+						type="button"
+						id="reset-btn"
+						style="background: #dc3545; color: white"
+						onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(220, 53, 69, 0.4)'"
+						onmouseout="this.style.transform=''; this.style.boxShadow=''">
+						停止
+					</button>
+				</div>
+				<div style="margin-top: 30px">快速倒计时</div>
+				<div style="display: flex; gap: 10px; margin-top: 12px">
+					<button type="button" onclick="quickStart(60)">1分钟</button>
+					<button type="button" onclick="quickStart(120)">2分钟</button>
+					<button type="button" onclick="quickStart(300)">5分钟</button>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			async function loadConfig() {
+				try {
+					const response = await fetch("/api/config");
+					const config = await response.json();
+					document.getElementById("time").value = config.time;
+					document.getElementById("bg_color").value = config.bg_color;
+					document.getElementById("text_color").value = config.text_color;
+					document.getElementById("auto_start").checked = config.auto_start;
+				} catch (error) {
+					alert("加载配置失败");
+				}
+			}
+			const post = async (url, data) => {
+				const response = await fetch(url, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(data),
+				});
+				if (response.ok) {
+					return response.json();
+				} else {
+					alert("失败");
+				}
+			};
+
+			async function saveSettings(config) {
+				await post("/api/config", {
+					time: parseInt(document.getElementById("time").value),
+					bg_color: document.getElementById("bg_color").value,
+					text_color: document.getElementById("text_color").value,
+					auto_start: document.getElementById("auto_start").checked,
+				});
+			}
+
+			// 控制计时器
+			async function startTimer(time = null) {
+				document.getElementById("auto_start").checked = false;
+				await saveSettings();
+				await post("/api/timer/start", {time});
+			}
+
+			async function stopTimer(reset) {
+				document.getElementById("auto_start").checked = false;
+				await saveSettings();
+				await post("/api/timer/stop", {reset});
+			}
+
+			async function quickStart(time) {
+				document.getElementById("auto_start").checked = false;
+				await saveSettings();
+				await stopTimer(false);
+				await startTimer(time);
+			}
+
+			async function updateStatus() {
+				try {
+					const response = await fetch("/api/status");
+					const {status, time, time_str} = await response.json();
+					const statusElement = document.getElementById("running-status");
+					const timeElement = document.getElementById("current-time");
+					if (status === 0) {
+						statusElement.textContent = "已停止";
+						statusElement.style.color = "#dc3545";
+					} else if (status === 1) {
+						statusElement.textContent = "运行中";
+						statusElement.style.color = "#28a745";
+					} else {
+						statusElement.textContent = "时间到";
+						statusElement.style.color = "#dc3545";
+					}
+					timeElement.textContent = time_str;
+				} catch (error) {
+					console.error("获取状态失败:", error);
+				}
+			}
+
+			document.addEventListener("DOMContentLoaded", function () {
+				loadConfig();
+				updateStatus();
+
+				// 为所有input添加事件监听器
+				document.getElementById("time").addEventListener("blur", saveSettings);
+				document.getElementById("bg_color").addEventListener("input", saveSettings);
+				document.getElementById("text_color").addEventListener("input", saveSettings);
+				document.getElementById("auto_start").addEventListener("change", saveSettings);
+
+				// 为控制按钮添加事件监听器
+				document.getElementById("start-btn").addEventListener("click", startTimer);
+				document.getElementById("pause-btn").addEventListener("click", () => stopTimer(false));
+				document.getElementById("reset-btn").addEventListener("click", () => stopTimer(true));
+
+				setInterval(updateStatus, 1000);
+			});
+		</script>
+	</body>
+</html>
