@@ -94,7 +94,7 @@ class WebSettingManager:
         @self.app.route("/api/timer/start", methods=["POST"])
         def start():
             data = request.get_json()
-            self.timer.start(data["time"])
+            self.timer.start(data["time"] or None)
             return jsonify({"success": True})
 
         @self.app.route("/api/timer/stop", methods=["POST"])

@@ -11,7 +11,6 @@ class PPTMonitor:
 
     def monitor_loop(self):
         while self.isStart:
-            print("监听PPT")
             if self.is_presentation_running():
                 if self.timer.isStart != 1:
                     self.timer.start()
@@ -35,7 +34,7 @@ class PPTMonitor:
     def is_presentation_running(self):
         def callback(hwnd, windows):
             title = win32gui.GetWindowText(hwnd)
-            if "幻灯片放映" in title:
+            if "幻灯片放映" in title or "WPS Presentation Slide" in title:
                 windows.append(hwnd)
 
         try:

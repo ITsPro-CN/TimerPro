@@ -34,9 +34,9 @@ class Timer:
         self.label.bind("<Button-3>", self.show_context_menu)
         # 右键菜单
         self.context_menu = tk.Menu(self.root, tearoff=0)
-        self.context_menu.add_command(label="设置", command=self.config.open)
+        self.context_menu.add_command(label="设置 (Settings)", command=self.config.open)
         self.context_menu.add_separator()
-        self.context_menu.add_command(label="退出", command=self.root.quit)
+        self.context_menu.add_command(label="退出 (Exit)", command=self.root.quit)
         self.update()
 
     def start_drag(self, event):
@@ -81,19 +81,19 @@ class Timer:
         self.root.update_idletasks()
 
     def start(self, time=None):
-        if self.isStart == 1:
-            return
+        self.isStart = 1
         if time:
             self.remain = time
             self.update()
-        self.isStart = 1
-        self.thread = threading.Thread(target=self.run, daemon=True)
-        self.thread.start()
+        if self.thread is None:
+            self.thread = threading.Thread(target=self.run, daemon=True)
+            self.thread.start()
 
     def stop(self, reset=True):
         self.isStart = 0
         if self.thread is not None and self.thread.is_alive():
             self.thread.join()
+            self.thread = None
         if reset:
             self.remain = self.time
             self.update()
