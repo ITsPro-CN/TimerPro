@@ -74,12 +74,26 @@
 						onchange="saveSettings()" />
 				</div>
 				<div style="margin-bottom: 20px">
+					<label for="audio" style="display: block; margin-bottom: 8px; font-weight: 500; color: #333">提示音 Sound</label>
+					<div style="display: flex; gap: 10px">
+						<select
+							id="audio"
+							name="audio"
+							style="width: 100%; padding: 10px; border: 2px solid #e1e5e9; border-radius: 6px; font-size: 14px; transition: border-color 0.3s; background: white"
+							onfocus="this.style.outline='none'; this.style.borderColor='#667eea'"
+							onblur="this.style.borderColor='#e1e5e9'"
+							onchange="saveSettings()">
+							<option value="">加载中...</option>
+						</select>
+						<button type="button" style="background: #28a745; color: white" onclick="play_audio()">▶</button>
+					</div>
+				</div>
+				<div style="margin-bottom: 20px">
 					<div style="display: flex; align-items: center; gap: 4px">
 						<input type="checkbox" id="auto_start" name="auto_start" style="width: 18px; height: 18px" onchange="saveSettings()" />
 						<label for="auto_start" style="display: block; font-weight: 500; color: #333; line-height: 1">放映时自动启动计时器 Auto-start while presenting</label>
 					</div>
 				</div>
-
 				<div style="display: flex; gap: 10px; margin-top: 30px">
 					<button
 						type="button"
@@ -111,14 +125,55 @@
 				</div>
 				<div style="margin-top: 30px">快速倒计时 Quick Countdown</div>
 				<div style="display: flex; gap: 10px; margin-top: 12px">
-					<button type="button" onclick="quickStart(60)">1 分钟<br>1 Min</button>
-					<button type="button" onclick="quickStart(120)">2 分钟<br>2 Mins</button>
-					<button type="button" onclick="quickStart(300)">5 分钟<br>5 Mins</button>
+					<button type="button" onclick="quickStart(60)">1 分钟<br />1 Min</button>
+					<button type="button" onclick="quickStart(120)">2 分钟<br />2 Mins</button>
+					<button type="button" onclick="quickStart(300)">5 分钟<br />5 Mins</button>
 				</div>
 			</div>
 		</div>
 
 		<script>
+			async function loadAudioFiles() {
+				try {
+					const response = await fetch("/api/audio/files");
+					const data = await response.json();
+					const audioSelect = document.getElementById("audio");
+
+					// 清空现有选项
+					audioSelect.innerHTML = "";
+
+					// 添加分组选项
+					let lastType = "bundled";
+					data.files.forEach((file) => {
+						// 添加分组标题
+						if (file.type !== lastType) {
+							const option = document.createElement("option");
+							option.disabled = true;
+							option.style.fontWeight = "bold";
+							option.style.color = "#666";
+							if (file.type === "none") {
+							option.textContent = "── 提示音设置 ──";
+						} else {
+							option.textContent = file.type === "bundled" ? "── 内置音频 ──" : "── 自定义音频 ──";
+						}
+							audioSelect.appendChild(option);
+							lastType = file.type;
+						}
+
+						// 添加文件选项
+						const option = document.createElement("option");
+						option.value = file.path;
+						option.textContent = file.display_name;
+						if (file.type === "custom") {
+							option.style.color = "#28a745";
+						}
+						audioSelect.appendChild(option);
+					});
+				} catch (error) {
+					console.error("加载音频文件失败:", error);
+				}
+			}
+
 			async function loadConfig() {
 				try {
 					const response = await fetch("/api/config");
@@ -127,6 +182,12 @@
 					document.getElementById("bg_color").value = config.bg_color;
 					document.getElementById("text_color").value = config.text_color;
 					document.getElementById("auto_start").checked = config.auto_start;
+
+					// 等待音频文件加载完成后再设置音频选择
+					await loadAudioFiles();
+					if (config.audio) {
+						document.getElementById("audio").value = config.audio;
+					}
 				} catch (error) {
 					alert("加载配置失败");
 				}
@@ -151,6 +212,7 @@
 					time: parseInt(document.getElementById("time").value),
 					bg_color: document.getElementById("bg_color").value,
 					text_color: document.getElementById("text_color").value,
+					audio: document.getElementById("audio").value,
 					auto_start: document.getElementById("auto_start").checked,
 				});
 			}
@@ -194,6 +256,10 @@
 				} catch (error) {
 					console.error("获取状态失败:", error);
 				}
+			}
+
+			async function play_audio() {
+				await post("/api/timer/play_audio");
 			}
 
 			document.addEventListener("DOMContentLoaded", function () {

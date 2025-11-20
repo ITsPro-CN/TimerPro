@@ -1,13 +1,15 @@
 from flask import Flask, render_template, request, jsonify
 import json
 import os
+import sys
 import threading
 import socket
 import ipaddress
 import webbrowser
+import glob
 
 CONFIG_FILE = "pptool.config.json"
-DEFAULT_CONFIG = {"time": 300, "bg_color": "#ff0000", "text_color": "#ffffff", "auto_start": True}
+DEFAULT_CONFIG = {"time": 300, "bg_color": "#ff0000", "text_color": "#ffffff", "auto_start": True, "audio": "1.mp3"}
 
 
 def get_local_ip():
@@ -42,6 +44,7 @@ class WebSettingManager:
         self.setup_routes()
         self.thread = threading.Thread(target=self.app.run, daemon=True, kwargs={"host": "0.0.0.0", "port": self.port})
         self.thread.start()
+        self.save(self.load())
 
     def load(self):
         if os.path.exists(CONFIG_FILE):
@@ -50,6 +53,7 @@ class WebSettingManager:
         return DEFAULT_CONFIG.copy()
 
     def save(self, config):
+        config = {**DEFAULT_CONFIG, **config}
         with open(CONFIG_FILE, "w", encoding="utf-8") as f:
             json.dump(config, f, ensure_ascii=False, indent=2)
         self.timer.update(config)
@@ -75,7 +79,7 @@ class WebSettingManager:
         def update():
             try:
                 config = request.get_json()
-                if not all(key in config for key in ["bg_color", "text_color", "time"]):
+                if not all(key in config for key in ["bg_color", "text_color", "time", "audio", "auto_start"]):
                     return jsonify({"error": "缺少必要参数"}), 400
                 if config["time"] < 1:
                     return jsonify({"error": "时间必须大于0"}), 400
@@ -102,3 +106,35 @@ class WebSettingManager:
             data = request.get_json()
             self.timer.stop(data["reset"])
             return jsonify({"success": True})
+
+        @self.app.route("/api/timer/play_audio", methods=["POST"])
+        def play_audio():
+            self.timer.play_audio()
+            return jsonify({"success": True})
+
+        @self.app.route("/api/audio/files", methods=["GET"])
+        def get_audio_files():
+            try:
+                files = [{"name": "", "display_name": "不播放提示音", "type": "bundled", "path": ""}]
+                audio_dirs = []
+                if hasattr(sys, "_MEIPASS"):
+                    audio_dirs.append(os.path.join(sys._MEIPASS, "audio"))
+                else:
+                    audio_dirs.append(os.path.join(os.path.dirname(__file__), "audio"))
+                for audio_dir in audio_dirs:
+                    if not os.path.exists(audio_dir):
+                        continue
+                    for file_path in glob.glob(os.path.join(audio_dir, "*.mp3")) + glob.glob(os.path.join(audio_dir, "*.wav")):
+                        filename = os.path.basename(file_path)
+                        is_bundled = (hasattr(sys, "_MEIPASS") and sys._MEIPASS in file_path) or (not hasattr(sys, "_MEIPASS") and "src" in file_path)
+                        if is_bundled:
+                            display_name = f"[内置] {filename}"
+                            file_type = "bundled"
+                        else:
+                            rel_path = os.path.relpath(file_path, os.getcwd())
+                            display_name = rel_path
+                            file_type = "custom"
+                        files.append({"name": filename, "display_name": display_name, "type": file_type, "path": filename})
+                return jsonify({"files": files})
+            except Exception as e:
+                return jsonify({"error": str(e)}), 500

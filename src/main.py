@@ -1,6 +1,8 @@
 import tkinter as tk
 import time
 import threading
+import os
+import pygame
 from settings import WebSettingManager
 from monitor import PPTMonitor
 
@@ -10,16 +12,16 @@ class Timer:
         self.width = 200
         self.bg_color = "#ff0000"
         self.text_color = "#ffffff"
-        self.time = 300
-        self.remain = 300
-        self.thread = None
+        self.time = self.remain = 300
+        self.audio = "1.mp3"
         self.auto_start = True
+        self.thread = None
         self.isStart = 0  # 0-未启动，1-启动中，2-已结束
-
-        self.config = WebSettingManager(self)
+        self.isAudioPlaying = False
         self.monitor = PPTMonitor(self)
+        self.config = WebSettingManager(self)
         self.__init()
-        self.config.refresh()
+        pygame.mixer.init()
 
     def __init(self):
         # 主窗口
@@ -67,51 +69,82 @@ class Timer:
 
     def update(self, config=None):
         if config:
+            time_old = self.time
             for c in config:
                 setattr(self, c, config[c])
+            if self.remain == time_old:
+                self.remain = self.time
             if config["auto_start"]:
                 self.monitor.start()
             else:
                 self.monitor.stop()
-            if self.isStart == 0:
-                self.remain = self.time
-        self.root.geometry(f"{self.width}x{self.width//2}")
-        self.label.config(font=("Arial", self.width // 4, "bold"), text=self.time_str())
-        self.label.configure(bg=self.bg_color, fg=self.text_color)
-        self.root.update_idletasks()
+        try:
+            self.root.geometry(f"{self.width}x{self.width//2}")
+            self.label.config(font=("Arial", self.width // 4, "bold"), text=self.time_str())
+            self.label.configure(bg=self.bg_color, fg=self.text_color)
+            self.root.update_idletasks()
+        except:
+            pass
 
     def start(self, time=None):
-        self.isStart = 1
+        self.stop_audio()
         if time:
             self.remain = time
-            self.update()
-        if self.thread is None:
+        elif self.isStart == 2 or self.time == 0:
+            self.remain = self.time
+        self.isStart = 1
+        self.update()
+        if self.thread is None or not self.thread.is_alive():
             self.thread = threading.Thread(target=self.run, daemon=True)
             self.thread.start()
 
     def stop(self, reset=True):
+        self.stop_audio()
         self.isStart = 0
         if self.thread is not None and self.thread.is_alive():
             self.thread.join()
-            self.thread = None
+        self.thread = None
         if reset:
             self.remain = self.time
-            self.update()
+        self.update()
 
     def loop(self):
         self.root.mainloop()
 
+    def stop_audio(self):
+        self.isAudioPlaying = False
+        pygame.mixer.music.stop()
+        pygame.mixer.music.unload()
+
+    def play_audio(self, file=None):
+        file = file or self.audio
+        if not file:
+            return
+        audio_path = os.path.join(os.path.dirname(__file__), "audio", file)
+        if os.path.exists(audio_path):
+            self.isAudioPlaying = True
+            pygame.mixer.music.load(audio_path)
+            pygame.mixer.music.play()
+            while pygame.mixer.music.get_busy() and self.isAudioPlaying:
+                time.sleep(0.1)
+            if self.isAudioPlaying:
+                pygame.mixer.music.stop()
+                pygame.mixer.music.unload()
+
     def run(self):
-        while self.isStart == 1 and self.remain > 0:
-            self.remain -= 1
-            self.root.after(0, self.update)
-            if self.remain == 0:
-                self.isStart = 2
-                try:
-                    self.root.bell()
-                except:
-                    pass
-            time.sleep(1)
+        try:
+            while self.isStart == 1 and self.remain > 0:
+                self.remain -= 1
+                self.root.after(0, self.update)
+                if self.remain == 0:
+                    self.isStart = 2
+                    self.play_audio()
+                time.sleep(1)
+        finally:
+            if self.isStart == 2:
+                pass
+            else:
+                self.isStart = 0
 
 
 Timer().loop()
