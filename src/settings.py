@@ -8,7 +8,7 @@ import ipaddress
 import webbrowser
 import glob
 
-CONFIG_FILE = "pptool.config.json"
+CONFIG_FILE = "TimerPro.config.json"
 DEFAULT_CONFIG = {"time": 300, "bg_color": "#ff0000", "text_color": "#ffffff", "auto_start": True, "audio": "1.mp3"}
 
 

@@ -3,4 +3,4 @@ myenv
 __pycache__
 build
 dist
-pptool.config.json
+*.config.json

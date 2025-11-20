@@ -1,4 +1,4 @@
-# PPTool - PPT计时器工具
+# TimerPro - PPT计时器工具
 
 一个专为PPT演示设计的轻量计时器工具，支持桌面悬浮窗和Web远程控制。
 
@@ -39,7 +39,7 @@ pip install -r requirements.txt
 ## 📁 项目结构
 
 ```
-pptool/
+TimerPro/
 ├── src/
 │   ├── main.py              # 主程序入口
 │   ├── monitor.py           # PPT监控（类结构）
@@ -47,7 +47,7 @@ pptool/
 │   └── templates/
 │       └── index.html       # Web控制面板
 ├── requirements.txt         # 依赖包列表
-├── pptool.spec             # PyInstaller打包配置
+├── TimerPro.spec             # PyInstaller打包配置
 └── README.md               # 项目说明
 ```
 
@@ -83,12 +83,12 @@ pip install pyinstaller
 2. **执行打包**
 
 ```bash
-pyinstaller pptool.spec
+pyinstaller TimerPro.spec
 ```
 
 3. **打包结果**
 
-- 生成的exe文件位于 `dist/PPTool.exe`
+- 生成的exe文件位于 `dist/TimerPro.exe`
 - 包含所有依赖，可在无Python环境的Windows系统运行
 
 
@@ -104,7 +104,7 @@ pyinstaller pptool.spec
 
 ### 配置文件位置
 
-- 配置文件：`pptool.config.json`
+- 配置文件：`TimerPro.config.json`
 - 自动生成，包含所有用户设置
 - 删除可恢复默认配置
 
